@@ -1,0 +1,338 @@
+<!doctype html>
+<!--
+  God's Plan Barbería · index.html
+  Estructura de la página. Archivos relacionados:
+    css/styles.css       -> estilos (colores, tamaños, diseño)
+    js/app.js            -> lógica (reservas, disponibilidad, panel administrativo)
+    firebase-config.js   -> datos de tu proyecto de Firebase
+    img/                 -> logos y fotos
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<!-- SEO: título, descripción y vista previa al compartir el enlace -->
+<title>God's Plan Barbería</title>
+<meta name="description" content="God's Plan Barbería, barbería premium en Puerto Boyacá. Cortes clásicos, fades, barba a navaja y experiencia VIP. Reserva tu cita en línea en menos de un minuto.">
+<meta property="og:title" content="God's Plan Barbería · Tu estilo, nuestra firma">
+<meta property="og:description" content="Más que un corte, una experiencia diseñada para ti. Reserva en línea.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BarberShop","name":"God's Plan Barbería","description":"Barbería premium: cortes, fades, barba a navaja y experiencia VIP.","address":{"@type":"PostalAddress","streetAddress":"Calle 85 # 11-53","addressLocality":"Bogotá","addressCountry":"CO"},"priceRange":"$$","openingHours":["Mo-Fr 09:00-20:00","Sa 08:00-19:00","Su 10:00-15:00"]}
+</script>
+
+<link rel="icon" type="image/png" href="img/logo-gold.png">
+
+<!-- Estilos de la página -->
+<link rel="stylesheet" href="css/styles.css">
+
+<!-- Firebase (agenda compartida e ingreso del administrador).
+     Si firebase-config.js sigue con "PEGA_AQUI", la página funciona en modo local. -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+</head>
+<body>
+
+<!-- ======================================================================
+     ÍCONOS (sprite SVG)
+     Se usan en todo el sitio con <svg><use href="#i-nombre"/></svg>.
+     ====================================================================== -->
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-scissors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+    <symbol id="i-clipper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6h10v3a2 2 0 0 1-1 1.7V19a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-8.3A2 2 0 0 1 7 9z"/><path d="M8 2v4M10.7 2v4M13.3 2v4M16 2v4M10 15h4"/></symbol>
+    <symbol id="i-combo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5c0-1.7 2.7-3 6-3s6 1.3 6 3"/><path d="M6 5v4c0 6 2.7 13 6 13s6-7 6-13V5"/><path d="M9.5 15.5c1.4 1 3.6 1 5 0M9 12h.01M15 12h.01"/></symbol>
+    <symbol id="i-beard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8c0 8 3.1 13 7 13s7-5 7-13"/><path d="M5 8c1.5 2.5 3.5 3 5 2.2.8-.4 1.3-.4 2-.4s1.2 0 2 .4c1.5.8 3.5.3 5-2.2"/><path d="M9.5 15c1.5.8 3.5.8 5 0"/></symbol>
+    <symbol id="i-brow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5C6 6 12 5 18 7.5l3 1.5"/><path d="M5 15.5c2-2.2 5-3 7-3s5 .8 7 3c-2 2.2-5 3-7 3s-5-.8-7-3z"/><circle cx="12" cy="15.5" r="1.6"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18M4 16 2.5 7l5 3.5L12 4l4.5 6.5 5-3.5L20 16z"/></symbol>
+    <symbol id="i-razor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h6.5L21 5 9.5 16.5 7 14z"/><path d="M7 14 3 21l4.5-3.5"/><path d="M15.5 6.5 10 12"/></symbol>
+    <symbol id="i-comb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h20v4H2z"/><path d="M4 12v6M7 12v6M10 12v6M13 12v6M16 12v6M19 12v4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+    <symbol id="i-any" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3 20c1-3.5 3.3-5.3 6-5.3s5 1.8 6 5.3M15 14.6c2.6-.4 4.8 1.2 6 4.4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3L2.8 9.5l6.4-.8z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4.2A8.6 8.6 0 1 1 8 19.4z"/><path d="M9 8.6c.2-.5.6-.6 1-.6l1 2.2-.7.9c.5 1.1 1.4 2 2.5 2.5l.9-.7 2.2 1c0 .4-.1.8-.6 1-1 .5-2.6.3-4.3-1.1S8.4 10 9 8.6z"/></symbol>
+    <symbol id="i-ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></symbol>
+    <symbol id="i-tt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.8 2.3 4.6 5 5"/></symbol>
+    <symbol id="i-fb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8.5c0-.3.2-.5.5-.5z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </defs>
+</svg>
+
+
+<!-- ======================================================================
+     ENCABEZADO: logo, menú y botón de reservar
+     ====================================================================== -->
+<header class="head" id="top">
+  <div class="wrap">
+    <a class="logo" href="#inicio" aria-label="God's Plan Barbería, inicio"><img src="img/logo.png" alt="God's Plan Barbería" width="60" height="58"></a>
+    <nav class="nav" id="nav" aria-label="Principal">
+      <a href="#servicios">Servicios</a>
+      <a href="#barberos">Barberos</a>
+      <a href="#galeria">Galería</a>
+      <a href="#opiniones">Opiniones</a>
+      <a href="#ubicacion">Ubicación</a>
+    </nav>
+    <a class="btn" href="#reservar" data-go-book>Reservar cita</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav"><svg><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<main>
+
+<!-- ======================================================================
+     PORTADA (HERO)
+     ====================================================================== -->
+<section class="hero" id="inicio" aria-labelledby="heroTitle">
+  <div class="hero-bg" id="heroBg">
+    <div class="hero-art">
+      <div class="rings"></div>
+      <svg class="razor" viewBox="0 0 400 140" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <path d="M18 70 C 60 30, 150 22, 236 30 L 382 40 C 392 41, 394 54, 384 58 L 240 92 C 160 108, 70 108, 18 70 Z"/>
+        <path d="M30 70 C 80 44, 160 38, 236 44 L 372 50"/>
+        <path d="M236 30 L 240 92" stroke-dasharray="3 5"/>
+        <circle cx="246" cy="61" r="6"/><circle cx="246" cy="61" r="2"/>
+        <path d="M252 58 C 300 54, 340 56, 380 56" opacity=".5"/>
+      </svg>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="eyebrow" style="animation:rise .9s both">Barbería de autor · <span id="heroCity">Puerto Boayacá</span></p>
+    <h1 id="heroTitle" style="margin-top:22px"><span class="l">Tu estilo,</span><span class="l">nuestra firma</span><img class="sign" src="img/logo-gold.png" alt="" aria-hidden="true"></h1>
+    <p class="lede">Más que un corte, una experiencia diseñada para ti.</p>
+    <div class="ctas">
+      <a class="btn" href="#reservar" data-go-book>Reservar mi cita <svg><use href="#i-arrow"/></svg></a>
+      <a class="btn ghost" href="#servicios">Conocer servicios</a>
+    </div>
+    <div class="facts">
+      <div class="fact"><b id="factOpen">—</b><span id="factOpenLbl">Hoy</span></div>
+      <div class="fact"><b id="factBarbers">4</b><span>Barberos de planta</span></div>
+      <div class="fact"><b>60 s</b><span>Para reservar en línea</span></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================================================================
+     SERVICIOS
+     Las tarjetas las genera js/app.js (renderServices) a partir de DEFAULTS
+     o de lo que guardes en el panel. Edita precios desde el panel.
+     ====================================================================== -->
+<section class="band" id="servicios" aria-labelledby="svcTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">Carta de servicios</p><h2 id="svcTitle" style="margin-top:14px">Oficio con <em>precisión</em></h2></div>
+      <p>Cada servicio incluye diagnóstico de estilo, lavado y acabado con producto profesional. Precios en pesos colombianos, IVA incluido.</p>
+    </div>
+    <div class="svc-grid" id="svcGrid"></div>
+  </div>
+</section>
+
+
+<!-- ======================================================================
+     BARBEROS (generados por renderBarbers en js/app.js)
+     ====================================================================== -->
+<section class="band alt" id="barberos" aria-labelledby="barTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">El equipo</p><h2 id="barTitle" style="margin-top:14px">Manos que <em>firman</em></h2></div>
+      <p>Barberos formados en técnica clásica y tendencias actuales. Elige con quién quieres sentarte y reserva directo en su agenda.</p>
+    </div>
+    <div class="bar-grid" id="barGrid"></div>
+  </div>
+</section>
+
+
+<!-- ======================================================================
+     RESERVA EN 5 PASOS
+     #bookBox contiene el formulario. Al pulsar cualquier botón "Reservar"
+     se mueve a la ventana emergente (#bkModal) y vuelve aquí al cerrarla.
+     ====================================================================== -->
+<section class="band" id="reservar" aria-labelledby="bookTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">Reserva en línea</p><h2 id="bookTitle" style="margin-top:14px">Aparta tu <em>silla</em></h2></div>
+      <p>Elige servicio, barbero y hora. Los horarios se actualizan en vivo: si un espacio aparece disponible, es tuyo.</p>
+    </div>
+    <div id="bookHome"><div class="book" id="bookBox">
+      <div class="panel" id="bookPanel">
+        <div class="steps" id="steps" role="list"></div>
+        <div class="step-body" id="stepBody" aria-live="polite"></div>
+      </div>
+      <aside class="ticket" id="ticket" aria-label="Resumen de tu reserva"></aside>
+    </div></div>
+  </div>
+</section>
+
+
+<!-- ======================================================================
+     GALERÍA
+     ====================================================================== -->
+<section class="band alt" id="galeria" aria-labelledby="galTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">Trabajo reciente</p><h2 id="galTitle" style="margin-top:14px">La <em>galería</em></h2></div>
+      <p>Cortes reales hechos en nuestras sillas. Toca cualquier foto para verla en grande.</p>
+    </div>
+    <div class="gal" id="gal"></div>
+  </div>
+</section>
+
+
+<!-- ======================================================================
+     OPINIONES (carrusel)
+     ====================================================================== -->
+<section class="band" id="opiniones" aria-labelledby="qTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">Clientes</p><h2 id="qTitle" style="margin-top:14px">Lo que <em>dicen</em></h2></div>
+      <p>La mejor publicidad es un cliente que vuelve cada tres semanas.</p>
+    </div>
+    <div class="quotes" id="quotes" tabindex="0" aria-label="Testimonios"></div>
+    <div class="q-nav">
+      <span class="sample-note" id="sampleNote"></span>
+      <div class="date-nav"><button class="icon-btn" id="qPrev" aria-label="Testimonio anterior"><svg><use href="#i-left"/></svg></button><button class="icon-btn" id="qNext" aria-label="Siguiente testimonio"><svg><use href="#i-right"/></svg></button></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================================================================
+     UBICACIÓN: dirección, mapa, horarios y WhatsApp
+     ====================================================================== -->
+<section class="band alt" id="ubicacion" aria-labelledby="locTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">Visítanos</p><h2 id="locTitle" style="margin-top:14px">Dónde <em>estamos</em></h2></div>
+      <p>Parqueadero aliado a media cuadra y bebida de cortesía mientras esperas.</p>
+    </div>
+    <div class="loc">
+      <a class="map" id="mapLink" href="#" target="_blank" rel="noopener" aria-label="Abrir ubicación en Google Maps">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="300" fill="#111113"/>
+          <g stroke="#1f1f23" stroke-width="10"><path d="M0 60h400M0 140h400M0 225h400M70 0v300M170 0v300M265 0v300M350 0v300"/></g>
+          <g stroke="#19191c" stroke-width="4"><path d="M0 100h400M0 185h400M120 0v300M215 0v300M310 0v300"/></g>
+          <path d="M-20 290 L420 20" stroke="#2a2930" stroke-width="16"/>
+          <rect x="178" y="150" width="80" height="66" fill="#16201a" rx="2"/>
+          <text x="186" y="186" fill="#3d4f42" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1.5">PARQUE</text>
+          <text x="12" y="54" fill="#3a3940" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1.5">CALLE 85</text>
+          <text x="276" y="14" fill="#3a3940" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1.5" transform="rotate(90 276 14)">CRA 11</text>
+          <circle cx="265" cy="140" r="34" fill="#c9a45c" opacity=".08"/>
+          <circle cx="265" cy="140" r="18" fill="#c9a45c" opacity=".16"/>
+          <path d="M265 142 c-9-11-14-17-14-23a14 14 0 0 1 28 0c0 6-5 12-14 23z" fill="#c9a45c"/>
+          <circle cx="265" cy="119" r="5" fill="#0b0b0c"/>
+        </svg>
+        <span class="open"><svg><use href="#i-pin"/></svg> Abrir en Google Maps</span>
+      </a>
+      <div class="info">
+        <div><h3>Dirección</h3><p class="addr" id="addr"></p><p style="color:var(--mist);margin-top:6px;font-size:14px" id="addrRef"></p></div>
+        <div><h3 style="display:flex;justify-content:space-between;align-items:center;gap:10px">Horarios <span class="pill" id="openPill"><i></i>—</span></h3><table class="hours" id="hoursTbl"></table></div>
+        <div><h3>Contacto</h3>
+          <p class="mono" style="font-size:18px;user-select:all" id="phoneTxt"></p>
+          <div class="contact-row" style="margin-top:14px">
+            <a class="btn ghost" id="routeBtn" href="#" target="_blank" rel="noopener">Cómo llegar</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+
+<!-- ======================================================================
+     PIE DE PÁGINA (incluye el enlace "Acceso administrador")
+     ====================================================================== -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="#inicio"><img src="img/logo.png" alt="God's Plan Barbería" loading="lazy" width="124" height="120"></a>
+        <p style="color:var(--mist);margin-top:14px;max-width:32ch;font-size:14px">Técnica clásica, estilo actual y un trato que se recuerda.</p>
+        <div class="socials" id="socials"></div>
+      </div>
+      <div><h4>Navegación</h4><ul><li><a href="#servicios">Servicios</a></li><li><a href="#barberos">Barberos</a></li><li><a href="#reservar" data-go-book>Reservar</a></li><li><a href="#galeria">Galería</a></li><li><a href="#ubicacion">Ubicación</a></li></ul></div>
+      <div><h4>Contacto</h4><ul><li id="fAddr"></li><li class="mono" id="fPhone"></li><li id="fMail"></li></ul></div>
+      <div><h4>Horarios</h4><ul id="fHours"></ul></div>
+    </div>
+    <div class="big" aria-hidden="true">GOD'S PLAN</div>
+    <div class="legal"><span>© <span id="yr"></span> God's Plan Barbería · Bogotá</span><span><button class="link admin-entry" id="adminLink" hidden>Panel administrativo</button></span></div>
+  </div>
+</footer>
+
+
+<!-- ======================================================================
+     ELEMENTOS FLOTANTES: botón de reservar, barra móvil y burbuja de WhatsApp
+     ====================================================================== -->
+<a class="btn float-cta" href="#reservar" data-go-book id="floatCta">Reservar mi cita <svg><use href="#i-arrow"/></svg></a>
+<div class="dock" id="dock">
+  <a class="btn" href="#reservar" data-go-book>Reservar mi cita</a>
+</div>
+
+<a class="wa-bubble" id="waBubble" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg aria-hidden="true"><use href="#i-wa"/></svg><span class="wa-tip">¿Dudas? Escríbenos</span></a>
+
+
+<!-- ======================================================================
+     VISOR DE FOTOS
+     ====================================================================== -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <button class="icon-btn x" id="lbX" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+  <button class="icon-btn pv" id="lbP" aria-label="Anterior"><svg><use href="#i-left"/></svg></button>
+  <figure><div class="frame" id="lbFrame"></div><figcaption id="lbCap"></figcaption></figure>
+  <button class="icon-btn nx" id="lbN" aria-label="Siguiente"><svg><use href="#i-right"/></svg></button>
+</div>
+
+
+<!-- ======================================================================
+     PANEL ADMINISTRATIVO (contenido generado por js/app.js)
+     ====================================================================== -->
+<div class="admin" id="admin" hidden role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+  <div class="admin-top">
+    <div class="wrap">
+      <h2 id="adminTitle">Panel · God's Plan</h2>
+      <span class="pill" id="adminMode"><i></i>—</span>
+      <button class="btn ghost sm" id="logoutBtn" style="margin-left:auto" hidden>Cerrar sesión</button>
+      <button class="btn ghost sm" id="adminClose">Cerrar panel</button>
+    </div>
+    <div class="wrap"><div class="tabs" role="tablist" id="adminTabs"></div></div>
+  </div>
+  <div class="wrap admin-body" id="adminBody"></div>
+</div>
+
+
+<!-- ======================================================================
+     VENTANA DE RESERVA
+     ====================================================================== -->
+<div class="bk-modal" id="bkModal" hidden role="dialog" aria-modal="true" aria-labelledby="bkMTitle">
+  <div class="bk-in">
+    <div class="bk-top"><div style="display:flex;align-items:center;gap:14px"><img src="img/logo.png" alt="" style="height:44px;width:auto"><h2 id="bkMTitle">Reserva tu cita</h2></div><button class="icon-btn" id="bkClose" aria-label="Cerrar reserva"><svg><use href="#i-x"/></svg></button></div>
+    <div id="bkSlot"></div>
+  </div>
+</div>
+
+
+<!-- ======================================================================
+     AVISOS EMERGENTES
+     ====================================================================== -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Lógica de la página (va al final para que el HTML ya esté cargado) -->
+<script src="js/app.js"></script>
+</body>
+</html>

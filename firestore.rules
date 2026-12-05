@@ -1,0 +1,48 @@
+rules_version = '2';
+// Reglas de seguridad de God's Plan Barbería.
+// Reemplaza PEGA_TU_UID por el UID del usuario administrador
+// (Firebase > Authentication > Users > columna "User UID").
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.uid in ['PEGA_TU_UID'];
+    }
+
+    // Contenido de la página (servicios, precios, barberos, horarios): todos leen, solo el admin edita.
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /photos/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Agenda: cada documento es un bloque de 15 min de un barbero. No contiene datos personales.
+    // Un cliente solo puede CREAR bloques libres; si ya existen, Firestore lo trata como
+    // modificación y lo rechaza: así es imposible reservar dos veces el mismo horario.
+    match /slots/{cell} {
+      allow read: if true;
+      allow create: if isAdmin() || (
+        request.resource.data.keys().hasOnly(['bookingId','code','date','time','barberId','serviceId','dur','status','uid','kind','createdAt','main'])
+        && request.resource.data.kind == 'booking'
+        && request.resource.data.status == 'booked'
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && request.resource.data.time is string && request.resource.data.time.size() == 5
+        && request.resource.data.barberId is string && request.resource.data.barberId.size() < 40
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    // Datos de contacto de cada reserva: el cliente los crea, solo el admin los lee.
+    match /clients/{bookingId} {
+      allow create: if
+        request.resource.data.keys().hasOnly(['name','phone','notes','code','date','time','createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 60
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 8 && request.resource.data.phone.size() <= 15
+        && (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 240));
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}
