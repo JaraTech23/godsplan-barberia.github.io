@@ -3,10 +3,10 @@
 // Estos datos NO son secretos: la seguridad la dan las reglas de firestore.rules.
 // Mientras apiKey diga "PEGA_AQUI", la página funciona en modo local (sin agenda compartida).
 window.FIREBASE_CONFIG = {
-  apiKey: "PEGA_AQUI",
-  authDomain: "TU-PROYECTO.firebaseapp.com",
-  projectId: "TU-PROYECTO",
-  storageBucket: "TU-PROYECTO.appspot.com",
-  messagingSenderId: "000000000000",
-  appId: "1:000000000000:web:xxxxxxxxxxxxxxxx"
+  apiKey: "AIzaSyCZHYBwhv3ZZFz3vaLyyfL3IBnQfcF0gxU",
+  authDomain: "godsplan-barberia.firebaseapp.com",
+  projectId: "godsplan-barberia",
+  storageBucket: "godsplan-barberia.firebasestorage.app",
+  messagingSenderId: "321231145435",
+  appId: "1:321231145435:web:6ee04e50f564589676fffe"
 };
